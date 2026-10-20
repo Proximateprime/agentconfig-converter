@@ -1,0 +1,7 @@
+---
+description: Database migration guidance (applied intelligently by the agent)
+alwaysApply: false
+---
+
+Only touch files under `db/migrations/` when the user explicitly asks for a schema change, and
+always write a matching rollback migration.

@@ -1,0 +1,10 @@
+---
+alwaysApply: true
+---
+
+# General Project Rules
+
+This is an example repository for the AgentConfig Converter, written for Cursor.
+
+- Use TypeScript strict mode everywhere.
+- Every bug fix needs a regression test.

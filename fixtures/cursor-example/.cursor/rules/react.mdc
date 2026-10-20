@@ -1,0 +1,8 @@
+---
+description: React component conventions
+globs: src/**/*.tsx,src/**/*.jsx
+alwaysApply: false
+---
+
+- Use function components with hooks; no class components.
+- Co-locate a component's styles and tests next to the component file.
