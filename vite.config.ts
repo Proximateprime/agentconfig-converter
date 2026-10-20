@@ -5,6 +5,9 @@ export default defineConfig({
   build: {
     target: 'es2020',
     sourcemap: true,
+    // Keep self-hosted font files as same-origin assets instead of base64 data: URIs —
+    // the strict CSP (default-src 'self') has no font-src/data: exception, and shouldn't need one.
+    assetsInlineLimit: 0,
   },
   server: {
     port: 5173,

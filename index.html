@@ -5,17 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
-    <title>AgentConfig Converter — Claude Code ⇄ Codex ⇄ Cursor</title>
+    <title>AgentConfig · Sync Claude Code, Codex and Cursor settings</title>
     <meta
       name="description"
-      content="Free, 100% client-side converter for AI coding-agent config files between Claude Code, OpenAI Codex, and Cursor. Nothing is uploaded."
+      content="Write your permissions once, or paste the files you have. Get matching Claude Code settings.json, Codex config.toml and Cursor rules — generated and checked for drift entirely in your browser. Nothing is uploaded. Free while in early access."
     />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <link rel="canonical" href="https://agentconfig-converter.netlify.app/" />
+    <meta property="og:title" content="AgentConfig · Sync Claude Code, Codex and Cursor settings" />
+    <meta
+      property="og:description"
+      content="One set of guardrails for Claude Code, Codex and Cursor. Runs in your browser. No uploads, no tracking. Free while in early access."
+    />
+    <meta property="og:image" content="https://agentconfig-converter.netlify.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://agentconfig-converter.netlify.app/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AgentConfig · Sync Claude Code, Codex and Cursor settings" />
+    <meta
+      name="twitter:description"
+      content="One set of guardrails for Claude Code, Codex and Cursor. Runs in your browser. No uploads, no tracking."
+    />
+    <meta name="twitter:image" content="https://agentconfig-converter.netlify.app/og-image.png" />
+
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
     <div id="app"></div>
+
+    <!--
+      Static form so Netlify's build-time form parser registers "feedback" as a Forms
+      endpoint. The real, visible form is rendered by main.ts and POSTs here via fetch;
+      this one is never shown or submitted directly. See src/ui/feedback-form.ts.
+    -->
+    <form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="page" />
+      <textarea name="message"></textarea>
+      <input type="text" name="bot-field" />
+    </form>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

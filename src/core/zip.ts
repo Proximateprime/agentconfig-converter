@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import type { InputFile, OutputFile } from './ir';
 import { byteLength } from './utils';
 
@@ -7,8 +6,16 @@ const IGNORED_DIR_SEGMENTS = new Set(['node_modules', '.git']);
 
 export class ZipTooLargeError extends Error {}
 
+// jszip is only needed on the zip-upload / zip-download paths, not on initial load —
+// load it lazily so it doesn't bloat the main bundle for people who never touch a .zip.
+async function loadJSZip() {
+  const { default: JSZip } = await import('jszip');
+  return JSZip;
+}
+
 /** Reads a zip archive, skipping node_modules/.git, and enforcing a total size limit. */
 export async function readZip(data: Blob | ArrayBuffer): Promise<InputFile[]> {
+  const JSZip = await loadJSZip();
   const zip = await JSZip.loadAsync(data);
   const entries = Object.values(zip.files).filter((e) => !e.dir);
 
@@ -33,6 +40,7 @@ export async function readZip(data: Blob | ArrayBuffer): Promise<InputFile[]> {
 }
 
 export async function writeZip(files: OutputFile[]): Promise<Blob> {
+  const JSZip = await loadJSZip();
   const zip = new JSZip();
   for (const f of files) {
     zip.file(f.path, f.content);

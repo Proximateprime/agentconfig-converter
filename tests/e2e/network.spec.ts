@@ -13,6 +13,7 @@ test('makes no requests to non-same-origin hosts during a full convert + downloa
   });
 
   await page.goto('/');
+  await page.getByTestId('tab-rules').click();
   await page.getByTestId('example-btn-claude').click();
   await page.getByTestId('target-select').selectOption('codex');
 

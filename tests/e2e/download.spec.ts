@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 test('downloading the output triggers a .zip with the expected file paths inside', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('tab-rules').click();
 
   await page.getByTestId('example-btn-claude').click();
   await page.getByTestId('target-select').selectOption('cursor');

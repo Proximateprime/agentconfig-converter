@@ -4,6 +4,7 @@ test('pasting a CLAUDE.md + a .claude/rules file and targeting Cursor produces .
   page,
 }) => {
   await page.goto('/');
+  await page.getByTestId('tab-rules').click();
 
   const filenameInputs = page.getByTestId('paste-filename-input');
   const contentInputs = page.getByTestId('paste-content-textarea');

@@ -32,6 +32,7 @@ async function buildFixtureZip(): Promise<Buffer> {
 
 test('uploading a fixture zip via the file input auto-detects Codex', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('tab-rules').click();
 
   const buffer = await buildFixtureZip();
   await page.getByTestId('file-picker-input').setInputFiles({
