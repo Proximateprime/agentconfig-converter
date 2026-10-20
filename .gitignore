@@ -12,3 +12,4 @@ playwright/.cache
 !.env.example
 *.tsbuildinfo
 coverage
+.netlify

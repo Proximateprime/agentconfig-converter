@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('makes no requests to non-same-origin hosts during a full convert + download flow', async ({ page }) => {
+test('makes no requests to non-same-origin hosts during a full convert + download flow', async ({ page, baseURL }) => {
+  const appOrigin = new URL(baseURL || 'http://127.0.0.1:4173').origin;
   const foreignRequests: string[] = [];
 
   page.on('request', (req) => {
     const url = new URL(req.url());
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-    if (url.origin !== new URL(page.url() || 'http://127.0.0.1:4173').origin && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') {
+    if (url.origin !== appOrigin && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') {
       foreignRequests.push(req.url());
     }
   });
