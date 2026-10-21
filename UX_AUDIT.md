@@ -31,5 +31,28 @@ badge (local `vite preview` has none), never run as the site owner (owner HUD), 
 No CSP violations or console errors were seen for an anonymous visitor in Chromium (desktop or mobile); `form-action 'none'`
 does not affect feedback because it is sent with `fetch` (connect-src 'self').
 
-## Fixes
-See "After" section below (filled in after deploy).
+## Fixes (deployed)
+
+| # | Fix |
+|---|-----|
+| 1, 2, 12 | New **Start here** card on the landing tab with three choices: **Try an example** (primary, one click → example settings.json imported and the three generated files scrolled into view), **Paste or upload your config**, **Start from scratch**. Starters stay as secondary buttons. Every one of these scrolls the result into view, flashes it, and shows a toast. Rules-tab examples and uploads do the same. Shorter tagline. |
+| 3, 4 | `src/ui/clipboard.ts`: one copy helper used everywhere — Clipboard API → `execCommand('copy')` fallback → if both are blocked, selects the text and says "press Ctrl+C". Button flips to "Copied!" plus a toast. |
+| 5 | `src/ui/download.ts` shows "Downloaded <file> — check your Downloads folder", and zip errors are shown in plain words. |
+| 6 | `body { padding-bottom: 96px }` so the last controls scroll clear of Netlify's badge; toasts sit top-centre with `pointer-events: none` so they never cover a button. |
+| 7 | Added the owner-HUD inline-script hash to both the header CSP (netlify.toml) and the meta CSP (index.html). Still no `unsafe-inline`. A live e2e test re-derives both HUD hashes from Netlify's current hud.js and fails if either is missing. |
+| 8, 9 | Import: **Upload a file…** button (read locally with `File.text()`, never sent), format auto-detected from file name/content, empty box → "Nothing to import yet…", bad JSON → plain-words error with a hint; the editor is never wiped on bad input. Empty rule tables say "No rules yet — press + Add rule"; "+ Add rule" focuses the new row. |
+| 10, 11 | Check sync: honest empty state, **Try an example** button, toasts with the mismatch count, Copy buttons on each box, and "Make X match Y" refuses (with a reason) when the source side is empty or invalid instead of overwriting. |
+| 13 | Privacy → Open the feedback form closes Privacy first. |
+
+No backend, accounts, analytics or new network calls were added; the feedback form is still the only request.
+
+## After (live, same walkthrough)
+
+`screenshots/ux-audit-after/` — 0 dead controls out of 76 at 1280x800 and 390x844, 0 CSP violations, 0 console
+errors. One real feedback submission was sent ("TEST from Jarvis — automated UX walkthrough, please ignore.") and
+showed "Thanks. I read every one of these."
+
+New e2e: `tests/e2e/human-clicks.spec.ts` (real mouse clicks at on-screen coordinates, asserts toasts/results are in
+the viewport, at both widths, plus live-only CSP tests). The test
+"REGRESSION (Mark, old-UI selectors): clicking a starter puts the editor it filled on screen" uses only selectors
+that existed before this change and **fails against the old live build** (verified) and passes now.
