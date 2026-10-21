@@ -38,6 +38,7 @@ export const EXAMPLE_CLAUDE_SETTINGS = JSON.stringify(
       deny: ['Bash(rm -rf *)', 'Read(./.env*)', 'Edit(./.env*)'],
     },
     defaultMode: 'default',
+    sandbox: { enabled: true, network: false },
   },
   null,
   2
