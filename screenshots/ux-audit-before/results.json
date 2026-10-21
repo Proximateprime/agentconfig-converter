@@ -1,0 +1,798 @@
+[
+  {
+    "view": "desktop",
+    "control": "tab \"Guardrails\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Starter: cautious\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Starter: let it run tests\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Start from scratch\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Import into editor\"",
+    "mutations": 23,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"+ Add rule\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"+ Add rule\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Download guardrails.json\"",
+    "mutations": 2,
+    "download": "guardrails.json",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Download all as .zip\"",
+    "mutations": 2,
+    "download": "guardrails.zip",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Copy\"",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Download .claude/settings.json\"",
+    "mutations": 2,
+    "download": "settings.json",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Copy\"",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Download config.toml\"",
+    "mutations": 2,
+    "download": "config.toml",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Download .codex/rules/guardrails.rules\"",
+    "mutations": 2,
+    "download": "guardrails.rules",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Guardrails] \"Download .cursor/cli.json\"",
+    "mutations": 2,
+    "download": "cli.json",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "tab \"Rules & skills\"",
+    "mutations": 8,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Rules & skills] \"Claude Code\"",
+    "mutations": 31,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Rules & skills] \"OpenAI Codex\"",
+    "mutations": 31,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Rules & skills] \"Cursor\"",
+    "mutations": 30,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Rules & skills] \"+ Add another pasted file\"",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Rules & skills] \"+ Add another pasted file\"",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "tab \"Check sync\"",
+    "mutations": 8,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Check sync] \"Check sync\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Check sync] \"Make Codex match Claude\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "[Check sync] \"Make Claude match Codex\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "paste sample settings.json into first textarea + click import",
+    "mutations": 24,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "edit first rule pattern",
+    "mutations": 6,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "copy button #1 (\"Copy\")",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false,
+    "clipboard": "{\n  \"permissions\": {\n    \"allow\": [\n    "
+  },
+  {
+    "view": "desktop",
+    "control": "copy button #2 (\"Copy\")",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false,
+    "clipboard": "approval_policy = \"on-request\"\nsandbox_m"
+  },
+  {
+    "view": "desktop",
+    "control": "upload settings.json on first tab",
+    "visible": false,
+    "error": "no upload control on landing tab"
+  },
+  {
+    "view": "desktop",
+    "control": "Rules tab: upload settings.json via Choose files",
+    "mutations": 31,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "Rules tab: load Claude example",
+    "mutations": 32,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "Rules tab: Download all as .zip",
+    "mutations": 2,
+    "download": "agentconfig-output.zip",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "Rules tab: viewer Copy",
+    "mutations": 2,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "check sync with pasted Claude only",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "check sync with invalid JSON",
+    "mutations": 5,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "open feedback",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "feedback Send empty",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "open privacy",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "desktop",
+    "control": "privacy -> open feedback",
+    "mutations": 2,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "tab \"Guardrails\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Starter: cautious\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Starter: let it run tests\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Start from scratch\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Import into editor\"",
+    "mutations": 23,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"+ Add rule\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"+ Add rule\"",
+    "mutations": 22,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Download guardrails.json\"",
+    "mutations": 2,
+    "download": "guardrails.json",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Download all as .zip\"",
+    "mutations": 2,
+    "download": "guardrails.zip",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Copy\"",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Download .claude/settings.json\"",
+    "mutations": 2,
+    "download": "settings.json",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Copy\"",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Download config.toml\"",
+    "mutations": 2,
+    "download": "config.toml",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Download .codex/rules/guardrails.rules\"",
+    "mutations": 2,
+    "download": "guardrails.rules",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Guardrails] \"Download .cursor/cli.json\"",
+    "mutations": 2,
+    "download": "cli.json",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "tab \"Rules & skills\"",
+    "mutations": 8,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Rules & skills] \"Claude Code\"",
+    "mutations": 31,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Rules & skills] \"OpenAI Codex\"",
+    "mutations": 31,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Rules & skills] \"Cursor\"",
+    "mutations": 30,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Rules & skills] \"+ Add another pasted file\"",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Rules & skills] \"+ Add another pasted file\"",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "tab \"Check sync\"",
+    "mutations": 8,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Check sync] \"Check sync\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Check sync] \"Make Codex match Claude\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "[Check sync] \"Make Claude match Codex\"",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "paste sample settings.json into first textarea + click import",
+    "mutations": 24,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "edit first rule pattern",
+    "mutations": 6,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "copy button #1 (\"Copy\")",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false,
+    "clipboard": "{\n  \"permissions\": {\n    \"allow\": [\n    "
+  },
+  {
+    "view": "mobile",
+    "control": "copy button #2 (\"Copy\")",
+    "mutations": 0,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false,
+    "clipboard": "approval_policy = \"on-request\"\nsandbox_m"
+  },
+  {
+    "view": "mobile",
+    "control": "upload settings.json on first tab",
+    "visible": false,
+    "error": "no upload control on landing tab"
+  },
+  {
+    "view": "mobile",
+    "control": "Rules tab: upload settings.json via Choose files",
+    "mutations": 31,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "Rules tab: load Claude example",
+    "mutations": 32,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "Rules tab: Download all as .zip",
+    "mutations": 2,
+    "download": "agentconfig-output.zip",
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "Rules tab: viewer Copy",
+    "mutations": 2,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "check sync with pasted Claude only",
+    "mutations": 4,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "check sync with invalid JSON",
+    "mutations": 5,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "open feedback",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "feedback Send empty",
+    "mutations": 1,
+    "download": null,
+    "error": "",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": true
+  },
+  {
+    "view": "mobile",
+    "control": "open privacy",
+    "mutations": 0,
+    "download": null,
+    "error": "locator.click: Timeout 1000ms exceeded.",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false
+  },
+  {
+    "view": "mobile",
+    "control": "privacy -> open feedback",
+    "mutations": 0,
+    "download": null,
+    "error": "locator.click: Timeout 1000ms exceeded.",
+    "newCsp": [],
+    "newConsole": [],
+    "visible": false
+  }
+]

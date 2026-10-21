@@ -1,25 +1,21 @@
 import { clear, h } from './dom';
+import { copyWithFeedback } from './clipboard';
 
 export function renderViewer(container: HTMLElement, path: string | undefined, content: string | undefined): void {
   clear(container);
   const toolbar = h('div', { class: 'viewer-toolbar' });
-  toolbar.appendChild(h('span', {}, [path ?? 'Select a file to preview it.']));
+  const pre = h('pre', { class: 'viewer-content' });
+  toolbar.appendChild(h('span', {}, [path ?? 'No file selected yet.']));
 
   if (path !== undefined && content !== undefined) {
     const copyBtn = h('button', {
       type: 'button',
-      onclick: async () => {
-        await navigator.clipboard.writeText(content);
-        copyBtn.textContent = 'Copied!';
-        setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
-      },
+      onclick: () => void copyWithFeedback(content, copyBtn, path, pre),
     });
     copyBtn.textContent = 'Copy';
     toolbar.appendChild(copyBtn);
   }
   container.appendChild(toolbar);
-
-  const pre = h('pre', { class: 'viewer-content' });
   pre.textContent = content ?? '';
   container.appendChild(pre);
 }

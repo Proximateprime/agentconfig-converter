@@ -5,11 +5,12 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    # script-src includes the exact sha256 hash of the inline snippet Netlify's own
-    # /.netlify/scripts/hud injects on the free tier (hud_enabled is already false for this
+    # script-src includes the exact sha256 hashes of the inline snippets Netlify's own
+    # /.netlify/scripts/hud injects: the public badge AND the owner-private HUD (shown to
+    # the site owner when logged in to Netlify; srcdoc iframes inherit this CSP) on the free tier (hud_enabled is already false for this
     # site; the platform still probes for it). Never widen this to 'unsafe-inline' — if the
     # hash ever changes, re-derive it from the live page source, don't guess.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw=' 'sha256-Ob/z7smzKJGFdMGHiYHvik0pzOqdUCQ9Qa2zSrkvshs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"

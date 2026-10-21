@@ -16,6 +16,8 @@ import {
 } from '../core/guardrails';
 import { downloadTextFile, downloadZip } from './download';
 import { clear, h } from './dom';
+import { copyWithFeedback } from './clipboard';
+import { reveal, toast } from './toast';
 import syncScriptSource from '../../scripts/sync-guardrails.mjs?raw';
 
 type RuleKind = 'commands' | 'fileRead' | 'fileWrite' | 'webFetch';
@@ -27,13 +29,85 @@ const RULE_SECTIONS: { key: RuleKind; title: string; placeholder: string; decisi
   { key: 'webFetch', title: 'Web fetch domains', placeholder: 'e.g. docs.github.com', decisions: ['allow', 'ask', 'deny'] },
 ];
 
+/** A realistic Claude Code settings.json used by "Try an example". */
+export const EXAMPLE_CLAUDE_SETTINGS = JSON.stringify(
+  {
+    permissions: {
+      allow: ['Bash(npm run test *)', 'Bash(npm run lint *)', 'Bash(git commit *)', 'Read(./src/**)', 'WebFetch(domain:docs.github.com)'],
+      ask: ['Bash(git push *)'],
+      deny: ['Bash(rm -rf *)', 'Read(./.env*)', 'Edit(./.env*)'],
+    },
+    defaultMode: 'default',
+  },
+  null,
+  2
+);
+
+type ImportFormat = 'claude' | 'codex' | 'cursor';
+const IMPORT_LABEL: Record<ImportFormat, string> = {
+  claude: 'Claude settings.json',
+  codex: 'Codex config.toml',
+  cursor: 'Cursor cli.json',
+};
+
+/** Best-effort guess of what was pasted/uploaded, so people don't have to pick a format by hand. */
+export function guessImportFormat(text: string, fileName = ''): ImportFormat | undefined {
+  const name = fileName.toLowerCase();
+  if (name.endsWith('.toml') || name.endsWith('.rules')) return 'codex';
+  if (name.endsWith('cli.json')) return 'cursor';
+  const t = text.trim();
+  if (!t) return undefined;
+  if (t.startsWith('{')) return /"(Shell|Read|Write)\(/.test(t) && !/"(Bash|Edit|WebFetch)\(/.test(t) ? 'cursor' : 'claude';
+  if (/^\s*(approval_policy|sandbox_mode|model|\[)/m.test(t) || /prefix_rule\(/.test(t)) return 'codex';
+  return undefined;
+}
+
+function countRules(m: GuardrailsModel): number {
+  return m.commands.length + m.fileRead.length + m.fileWrite.length + m.webFetch.length;
+}
+
 export function renderGuardrailsTab(): HTMLElement {
   let model: GuardrailsModel = emptyGuardrails();
   const root = h('div', {});
 
-  const header = h('section', { class: 'guardrails-section' });
-  header.appendChild(h('h2', {}, ['1. Starter templates']));
-  const starterRow = h('div', { class: 'starter-row', 'data-testid': 'starter-row' });
+  // ---- Start here: one obvious first step ----
+  const start = h('section', { class: 'guardrails-section start-card', 'data-testid': 'start-card' });
+  start.appendChild(h('h2', {}, ['Start here']));
+  start.appendChild(h('p', { class: 'start-sub' }, ['Pick one. Everything happens in your browser — nothing is uploaded.']));
+  const choices = h('div', { class: 'start-choices' });
+  const choice = (testId: string, title: string, sub: string, primary: boolean, onclick: () => void) =>
+    h('button', { type: 'button', class: primary ? 'start-choice primary' : 'start-choice', 'data-testid': testId, onclick }, [
+      h('strong', {}, [title]),
+      h('span', {}, [sub]),
+    ]);
+  choices.appendChild(
+    choice('start-example', 'Try an example', 'See a real settings.json turned into Codex and Cursor files', true, () => {
+      importFormat.value = 'claude';
+      mainTextarea.value = EXAMPLE_CLAUDE_SETTINGS;
+      rulesTextarea.value = '';
+      updateDetectedHint();
+      if (doImport('Loaded an example Claude settings.json. Here it is for all three tools ↓')) reveal(previewSection);
+    })
+  );
+  choices.appendChild(
+    choice('start-import', 'Paste or upload your config', 'settings.json, config.toml or cli.json', false, () => {
+      reveal(importSection);
+      mainTextarea.focus({ preventScroll: true });
+      toast('Paste your file into the box, or press “Upload a file”.', 'info');
+    })
+  );
+  choices.appendChild(
+    choice('start-scratch', 'Start from scratch', 'An empty editor — add rules one by one', false, () => {
+      model = emptyGuardrails();
+      clear(importWarnings);
+      render();
+      reveal(rulesSection);
+      (rulesSection.querySelector('[data-testid="add-commands-rule"]') as HTMLElement | null)?.focus({ preventScroll: true });
+      toast('Blank editor ready. Add your first rule below.', 'info');
+    })
+  );
+  start.appendChild(choices);
+  const starterRow = h('div', { class: 'starter-row', 'data-testid': 'starter-row' }, [h('span', { class: 'field-hint' }, ['Or load a starter:'])]);
   for (const starter of STARTER_TEMPLATES) {
     starterRow.appendChild(
       h(
@@ -43,35 +117,25 @@ export function renderGuardrailsTab(): HTMLElement {
           'data-testid': `starter-${starter.id}`,
           onclick: () => {
             model = starter.build();
+            clear(importWarnings);
             render();
+            reveal(rulesSection);
+            toast(`Loaded “${starter.label.replace(/^Starter:\s*/, '')}” — ${countRules(model)} rules. Edit them below.`);
           },
         },
-        [starter.label]
+        [starter.label.replace(/^Starter:\s*/, '')]
       )
     );
   }
-  starterRow.appendChild(
-    h(
-      'button',
-      {
-        type: 'button',
-        onclick: () => {
-          model = emptyGuardrails();
-          render();
-        },
-      },
-      ['Start from scratch']
-    )
-  );
-  header.appendChild(starterRow);
-  root.appendChild(header);
+  start.appendChild(starterRow);
+  root.appendChild(start);
 
   // ---- Import ----
-  const importSection = h('section', { class: 'guardrails-section' });
-  importSection.appendChild(h('h2', {}, ['2. Or import an existing file']));
+  const importSection = h('section', { class: 'guardrails-section', 'data-testid': 'import-section' });
+  importSection.appendChild(h('h2', {}, ['Paste or upload your config']));
   const importFormat = h(
     'select',
-    { 'aria-label': 'Import format', 'data-testid': 'import-format' },
+    { 'aria-label': 'Import format', 'data-testid': 'import-format', id: 'import-format' },
     [
       h('option', { value: 'claude' }, ['Claude settings.json']),
       h('option', { value: 'codex' }, ['Codex config.toml (+ .rules)']),
@@ -86,13 +150,109 @@ export function renderGuardrailsTab(): HTMLElement {
   }) as HTMLTextAreaElement;
   const rulesTextarea = h('textarea', {
     'aria-label': 'Paste .rules file content (Codex only)',
-    placeholder: 'Optional: paste .codex/rules/*.rules content here…',
+    placeholder: 'Codex only, optional: paste .codex/rules/*.rules content here…',
     'data-testid': 'import-rules-textarea',
   }) as HTMLTextAreaElement;
-  const importWarnings = h('div', { class: 'import-warnings', 'data-testid': 'import-warnings' });
-  importBox.appendChild(h('div', { class: 'field' }, [h('label', {}, ['Format']), importFormat]));
+  const importWarnings = h('div', { class: 'import-warnings', 'data-testid': 'import-warnings', 'aria-live': 'polite' });
+  const detectedHint = h('span', { class: 'field-hint', 'data-testid': 'import-detected' });
+  let formatPickedByHand = false;
+  importFormat.addEventListener('change', () => {
+    formatPickedByHand = true;
+    updateDetectedHint();
+  });
+  function updateDetectedHint(): void {
+    rulesTextarea.hidden = importFormat.value !== 'codex' && !rulesTextarea.value.trim();
+    const guess = guessImportFormat(mainTextarea.value);
+    detectedHint.textContent = guess && !formatPickedByHand ? `Looks like a ${IMPORT_LABEL[guess]}.` : '';
+  }
+  mainTextarea.addEventListener('input', () => {
+    const guess = guessImportFormat(mainTextarea.value);
+    if (guess && !formatPickedByHand) importFormat.value = guess;
+    updateDetectedHint();
+  });
+
+  const fileInput = h('input', {
+    type: 'file',
+    id: 'import-file-input',
+    class: 'visually-hidden-input',
+    accept: '.json,.toml,.rules,application/json,text/plain',
+    multiple: true,
+    'data-testid': 'import-file-input',
+  }) as HTMLInputElement;
+  fileInput.addEventListener('change', async () => {
+    const files = Array.from(fileInput.files ?? []);
+    fileInput.value = '';
+    if (files.length === 0) return;
+    try {
+      for (const f of files) {
+        const text = await f.text(); // read locally; never sent anywhere
+        if (f.name.toLowerCase().endsWith('.rules')) {
+          rulesTextarea.value = text;
+          importFormat.value = 'codex';
+        } else {
+          mainTextarea.value = text;
+          const guess = guessImportFormat(text, f.name);
+          if (guess) importFormat.value = guess;
+        }
+      }
+      formatPickedByHand = false;
+      updateDetectedHint();
+      if (doImport(`Imported ${files.map((f) => f.name).join(' + ')}`)) reveal(rulesSection);
+    } catch (e) {
+      showImportError(`Couldn't read that file: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  });
+
+  importBox.appendChild(
+    h('div', { class: 'import-top-row' }, [
+      h('button', { type: 'button', 'data-testid': 'import-upload-btn', onclick: () => fileInput.click() }, ['Upload a file…']),
+      fileInput,
+      h('div', { class: 'field inline-field' }, [h('label', { for: 'import-format' }, ['Format']), importFormat]),
+      detectedHint,
+    ])
+  );
   importBox.appendChild(mainTextarea);
   importBox.appendChild(rulesTextarea);
+
+  function showImportError(msg: string): void {
+    clear(importWarnings);
+    importWarnings.appendChild(h('p', { class: 'severity-error', role: 'alert' }, [msg]));
+    toast(msg, 'error', 5000);
+  }
+
+  /** Parses the import box into the editor. Returns true on success. Never wipes the editor on bad input. */
+  function doImport(successMsg?: string): boolean {
+    clear(importWarnings);
+    const fmt = importFormat.value as ImportFormat;
+    if (!mainTextarea.value.trim() && !(fmt === 'codex' && rulesTextarea.value.trim())) {
+      showImportError('Nothing to import yet — paste a file into the box above or press “Upload a file”.');
+      mainTextarea.focus();
+      return false;
+    }
+    let result: { output: GuardrailsModel; warnings: string[] };
+    try {
+      if (fmt === 'claude') {
+        result = fromClaudeSettings(JSON.parse(mainTextarea.value));
+      } else if (fmt === 'codex') {
+        const rulesFiles = rulesTextarea.value.trim() ? [{ path: CODEX_RULES_PATH, content: rulesTextarea.value }] : [];
+        result = fromCodex(mainTextarea.value, rulesFiles);
+      } else {
+        result = fromCursorCli(JSON.parse(mainTextarea.value));
+      }
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e);
+      const guess = guessImportFormat(mainTextarea.value);
+      const hint = guess && guess !== fmt ? ` It looks like a ${IMPORT_LABEL[guess]} — switch Format to that and try again.` : ' Check for a missing comma, quote or bracket.';
+      showImportError(`That isn't a valid ${IMPORT_LABEL[fmt]} (${detail}).${hint}`);
+      return false;
+    }
+    model = result.output;
+    for (const w of result.warnings) importWarnings.appendChild(h('p', {}, [w]));
+    render();
+    toast(successMsg ?? `Imported ${countRules(model)} rules from your ${IMPORT_LABEL[fmt]}. Edit them below.`);
+    return true;
+  }
+
   importBox.appendChild(
     h(
       'button',
@@ -101,30 +261,7 @@ export function renderGuardrailsTab(): HTMLElement {
         class: 'primary',
         'data-testid': 'import-btn',
         onclick: () => {
-          clear(importWarnings);
-          let result: { output: GuardrailsModel; warnings: string[] };
-          try {
-            if (importFormat.value === 'claude') {
-              result = fromClaudeSettings(JSON.parse(mainTextarea.value || '{}'));
-            } else if (importFormat.value === 'codex') {
-              const rulesFiles = rulesTextarea.value.trim()
-                ? [{ path: CODEX_RULES_PATH, content: rulesTextarea.value }]
-                : [];
-              result = fromCodex(mainTextarea.value, rulesFiles);
-            } else {
-              result = fromCursorCli(JSON.parse(mainTextarea.value || '{}'));
-            }
-          } catch (e) {
-            importWarnings.appendChild(
-              h('p', { class: 'severity-error' }, [`Could not parse: ${e instanceof Error ? e.message : String(e)}`])
-            );
-            return;
-          }
-          model = result.output;
-          for (const w of result.warnings) {
-            importWarnings.appendChild(h('p', {}, [w]));
-          }
-          render();
+          if (doImport()) reveal(rulesSection);
         },
       },
       ['Import into editor']
@@ -133,10 +270,11 @@ export function renderGuardrailsTab(): HTMLElement {
   importBox.appendChild(importWarnings);
   importSection.appendChild(importBox);
   root.appendChild(importSection);
+  updateDetectedHint();
 
   // ---- Rule tables ----
-  const rulesSection = h('section', { class: 'guardrails-section' });
-  rulesSection.appendChild(h('h2', {}, ['3. Guardrails']));
+  const rulesSection = h('section', { class: 'guardrails-section', 'data-testid': 'rules-section' });
+  rulesSection.appendChild(h('h2', {}, ['Your guardrails']));
   const tableContainers: Record<RuleKind, HTMLElement> = {
     commands: h('div', {}),
     fileRead: h('div', {}),
@@ -191,15 +329,14 @@ export function renderGuardrailsTab(): HTMLElement {
   root.appendChild(rulesSection);
 
   // ---- Preview ----
-  const previewSection = h('section', { class: 'guardrails-section' });
-  previewSection.appendChild(h('h2', {}, ['4. Preview & download']));
+  const previewSection = h('section', { class: 'guardrails-section', 'data-testid': 'preview-section' });
+  previewSection.appendChild(h('h2', {}, ['Your files for each tool']));
   const globalActions = h('div', { class: 'global-actions' });
   globalActions.appendChild(
     h(
       'button',
       {
         type: 'button',
-        class: 'primary',
         'data-testid': 'download-guardrails-json',
         onclick: () => downloadTextFile('guardrails.json', JSON.stringify(model, null, 2) + '\n'),
       },
@@ -211,6 +348,7 @@ export function renderGuardrailsTab(): HTMLElement {
       'button',
       {
         type: 'button',
+        class: 'primary',
         'data-testid': 'download-all-zip',
         onclick: async () => {
           const claude = toClaudeSettings(model);
@@ -239,7 +377,7 @@ export function renderGuardrailsTab(): HTMLElement {
 
   // ---- Sync script ----
   const scriptSection = h('section', { class: 'guardrails-section sync-script-box' });
-  scriptSection.appendChild(h('h2', {}, ['5. Keep it synced at commit time']));
+  scriptSection.appendChild(h('h2', {}, ['Optional: keep them synced at commit time']));
   scriptSection.appendChild(
     h('p', {}, [
       'Copy this script into your repo as ',
@@ -249,9 +387,8 @@ export function renderGuardrailsTab(): HTMLElement {
       ' you just downloaded to write all three tool files — run it from a pre-commit hook so the files can never drift apart.',
     ])
   );
-  scriptSection.appendChild(
-    h('pre', { 'data-testid': 'sync-script-pre' }, [syncScriptSource])
-  );
+  const scriptPre = h('pre', { 'data-testid': 'sync-script-pre' }, [syncScriptSource]);
+  scriptSection.appendChild(scriptPre);
   const scriptActions = h('div', { class: 'card-actions' });
   scriptActions.appendChild(
     h(
@@ -268,10 +405,8 @@ export function renderGuardrailsTab(): HTMLElement {
       'button',
       {
         type: 'button',
-        onclick: () =>
-          navigator.clipboard?.writeText(syncScriptSource).catch(() => {
-            /* clipboard API unavailable; nothing to fall back to in a CSP-locked page */
-          }),
+        'data-testid': 'copy-sync-script',
+        onclick: (ev: Event) => void copyWithFeedback(syncScriptSource, ev.currentTarget as HTMLElement, 'the sync script', scriptPre),
       },
       ['Copy script']
     )
@@ -329,7 +464,11 @@ export function renderGuardrailsTab(): HTMLElement {
       tbody.appendChild(h('tr', {}, [h('td', {}, [patternInput]), h('td', {}, [decisionSelect]), h('td', {}, [removeBtn])]));
     });
     table.appendChild(tbody);
-    container.appendChild(table);
+    if (rules.length === 0) {
+      container.appendChild(h('p', { class: 'empty-hint' }, ['No rules yet — press “+ Add rule”.']));
+    } else {
+      container.appendChild(table);
+    }
     container.appendChild(
       h(
         'button',
@@ -340,6 +479,8 @@ export function renderGuardrailsTab(): HTMLElement {
             const next: PatternRule[] = [...model[kind], { pattern: '', decision: 'allow' }];
             model = { ...model, [kind]: next };
             render();
+            const inputs = tableContainers[kind].querySelectorAll<HTMLInputElement>('input[type="text"]');
+            inputs[inputs.length - 1]?.focus();
           },
         },
         [`+ Add rule`]
@@ -365,7 +506,14 @@ export function renderGuardrailsTab(): HTMLElement {
         'button',
         {
           type: 'button',
-          onclick: () => navigator.clipboard?.writeText(opts.files.map((f) => f.content).join('\n')).catch(() => {}),
+          'data-testid': `${opts.testId}-copy`,
+          onclick: (ev: Event) =>
+            void copyWithFeedback(
+              opts.files.map((f) => f.content).join('\n'),
+              ev.currentTarget as HTMLElement,
+              opts.files.map((f) => f.label).join(' + '),
+              card.querySelector('pre')
+            ),
         },
         ['Copy']
       )

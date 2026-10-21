@@ -1,5 +1,11 @@
 import { CODEX_RULES_PATH, diffGuardrails, emptyGuardrails, fromClaudeSettings, fromCodex, toClaudeSettings, toCodex, type GuardrailsModel, type SyncRow } from '../core/guardrails';
 import { clear, h } from './dom';
+import { copyWithFeedback } from './clipboard';
+import { reveal, toast } from './toast';
+import { EXAMPLE_CLAUDE_SETTINGS } from './guardrails-editor';
+
+const EXAMPLE_CODEX_TOML = 'approval_policy = "never"\nsandbox_mode = "workspace-write"\n\n[sandbox_workspace_write]\nnetwork_access = true\n';
+const EXAMPLE_CODEX_RULES = 'prefix_rule(pattern=["npm", "run", "test"], decision="allow")\nprefix_rule(pattern=["git", "push"], decision="allow")\n';
 
 const KIND_LABEL: Record<SyncRow['kind'], string> = {
   command: 'Command',
@@ -44,35 +50,101 @@ export function renderCheckSyncTab(): HTMLElement {
     'data-testid': 'sync-codex-rules-input',
   }) as HTMLTextAreaElement;
 
-  grid.appendChild(h('div', { class: 'field' }, [h('label', {}, ['Claude .claude/settings.json']), claudeTextarea]));
-  const codexCol = h('div', { class: 'field' }, [h('label', {}, ['Codex config.toml (+ .rules below)']), codexTomlTextarea, codexRulesTextarea]);
+  const copyBtn = (ta: HTMLTextAreaElement, what: string, testId: string) =>
+    h('button', {
+      type: 'button',
+      class: 'small',
+      'data-testid': testId,
+      onclick: (ev: Event) => {
+        if (!ta.value.trim()) return toast(`The ${what} box is empty — nothing to copy.`, 'error');
+        void copyWithFeedback(ta.value, ev.currentTarget as HTMLElement, what, ta);
+      },
+    }, ['Copy']);
+  grid.appendChild(
+    h('div', { class: 'field' }, [
+      h('div', { class: 'label-row' }, [h('label', { for: 'sync-claude' }, ['Claude .claude/settings.json']), copyBtn(claudeTextarea, 'settings.json', 'sync-copy-claude')]),
+      claudeTextarea,
+    ])
+  );
+  claudeTextarea.id = 'sync-claude';
+  codexTomlTextarea.id = 'sync-codex-toml';
+  const codexCol = h('div', { class: 'field' }, [
+    h('div', { class: 'label-row' }, [h('label', { for: 'sync-codex-toml' }, ['Codex config.toml (+ .rules below)']), copyBtn(codexTomlTextarea, 'config.toml', 'sync-copy-codex-toml')]),
+    codexTomlTextarea,
+    h('div', { class: 'label-row' }, [h('span', { class: 'field-hint' }, ['.rules file (optional)']), copyBtn(codexRulesTextarea, '.rules file', 'sync-copy-codex-rules')]),
+    codexRulesTextarea,
+  ]);
   grid.appendChild(codexCol);
   inputSection.appendChild(grid);
 
   const compareBtn = h(
     'button',
-    { type: 'button', class: 'primary', 'data-testid': 'compare-btn', onclick: () => render() },
+    {
+      type: 'button',
+      class: 'primary',
+      'data-testid': 'compare-btn',
+      onclick: () => {
+        const n = render();
+        reveal(resultSection);
+        if (n === undefined) toast('Paste at least one file first, or press “Try an example”.', 'error');
+        else toast(n === 0 ? 'Checked: no mismatches.' : `Checked: ${n} mismatch${n === 1 ? '' : 'es'} found.`, n === 0 ? 'success' : 'info');
+      },
+    },
     ['Check sync']
   );
-  inputSection.appendChild(compareBtn);
-  const parseError = h('p', { class: 'severity-error', 'data-testid': 'sync-parse-error' });
+  const exampleBtn = h(
+    'button',
+    {
+      type: 'button',
+      'data-testid': 'sync-example-btn',
+      onclick: () => {
+        claudeTextarea.value = EXAMPLE_CLAUDE_SETTINGS;
+        codexTomlTextarea.value = EXAMPLE_CODEX_TOML;
+        codexRulesTextarea.value = EXAMPLE_CODEX_RULES;
+        const n = render();
+        reveal(resultSection);
+        toast(`Loaded an example pair that disagrees — ${n ?? 0} mismatches highlighted.`, 'info');
+      },
+    },
+    ['Try an example']
+  );
+  inputSection.appendChild(h('div', { class: 'global-actions' }, [compareBtn, exampleBtn]));
+  const parseError = h('p', { class: 'severity-error', 'data-testid': 'sync-parse-error', role: 'alert' });
   inputSection.appendChild(parseError);
   root.appendChild(inputSection);
 
-  const resultSection = h('section', { class: 'guardrails-section' });
+  const resultSection = h('section', { class: 'guardrails-section', 'data-testid': 'sync-result-section' });
   resultSection.appendChild(h('h2', {}, ['Where they disagree']));
   const actionsRow = h('div', { class: 'global-actions' });
+
+  function parseClaudeOrExplain(): GuardrailsModel | undefined {
+    if (!claudeTextarea.value.trim()) {
+      parseError.textContent = 'Paste your Claude settings.json first — there is nothing to copy from.';
+      return undefined;
+    }
+    try {
+      return fromClaudeSettings(JSON.parse(claudeTextarea.value)).output;
+    } catch (e) {
+      parseError.textContent = `Your Claude settings.json isn't valid JSON (${e instanceof Error ? e.message : String(e)}). Fix it first — nothing was changed.`;
+      return undefined;
+    }
+  }
+
   const makeCodexMatchBtn = h(
     'button',
     {
       type: 'button',
       'data-testid': 'make-codex-match-claude',
       onclick: () => {
-        const claudeModel = fromClaudeSettings(safeJson(claudeTextarea.value)).output;
+        clear(parseError);
+        const claudeModel = parseClaudeOrExplain();
+        if (!claudeModel) return toast(parseError.textContent ?? '', 'error', 5000);
         const codexOut = toCodex(claudeModel);
         codexTomlTextarea.value = codexOut.output.configToml;
         codexRulesTextarea.value = codexOut.output.rulesFile;
         render();
+        reveal(codexCol);
+        toast('Codex config.toml and .rules now match Claude. Use the Copy buttons to grab them.');
       },
     },
     ['Make Codex match Claude']
@@ -83,10 +155,17 @@ export function renderCheckSyncTab(): HTMLElement {
       type: 'button',
       'data-testid': 'make-claude-match-codex',
       onclick: () => {
+        clear(parseError);
+        if (!codexTomlTextarea.value.trim() && !codexRulesTextarea.value.trim()) {
+          parseError.textContent = 'Paste your Codex config.toml first — there is nothing to copy from.';
+          return toast(parseError.textContent, 'error', 5000);
+        }
         const codexModel = fromCodex(codexTomlTextarea.value, codexRulesTextarea.value.trim() ? [{ path: CODEX_RULES_PATH, content: codexRulesTextarea.value }] : []).output;
         const claudeOut = toClaudeSettings(codexModel);
         claudeTextarea.value = claudeOut.output;
         render();
+        reveal(claudeTextarea.parentElement);
+        toast('Claude settings.json now matches Codex. Use the Copy button to grab it.');
       },
     },
     ['Make Claude match Codex']
@@ -99,23 +178,22 @@ export function renderCheckSyncTab(): HTMLElement {
   resultSection.appendChild(tableWrap);
   root.appendChild(resultSection);
 
-  function safeJson(text: string): unknown {
-    if (!text.trim()) return {};
-    try {
-      return JSON.parse(text);
-    } catch {
-      return {};
-    }
-  }
-
-  function render(): void {
+  /** Renders the diff. Returns the mismatch count, or undefined when nothing has been pasted yet. */
+  function render(): number | undefined {
     clear(parseError);
+    if (!claudeTextarea.value.trim() && !codexTomlTextarea.value.trim() && !codexRulesTextarea.value.trim()) {
+      clear(tableWrap);
+      tableWrap.appendChild(
+        h('p', { class: 'empty-hint', 'data-testid': 'sync-empty' }, ['Nothing to compare yet. Paste your files above and press “Check sync”, or press “Try an example”.'])
+      );
+      return undefined;
+    }
     let claudeModel: GuardrailsModel;
     let codexModel: GuardrailsModel;
     try {
       claudeModel = claudeTextarea.value.trim() ? fromClaudeSettings(JSON.parse(claudeTextarea.value)).output : emptyGuardrails();
     } catch (e) {
-      parseError.textContent = `Could not parse Claude settings.json: ${e instanceof Error ? e.message : String(e)}`;
+      parseError.textContent = `Your Claude settings.json isn't valid JSON (${e instanceof Error ? e.message : String(e)}) — it was compared as empty. Check for a missing comma, quote or bracket.`;
       claudeModel = emptyGuardrails();
     }
     const rulesFiles = codexRulesTextarea.value.trim() ? [{ path: CODEX_RULES_PATH, content: codexRulesTextarea.value }] : [];
@@ -143,6 +221,7 @@ export function renderCheckSyncTab(): HTMLElement {
         mismatchCount === 0 ? 'No mismatches — Claude and Codex agree on every rule.' : `${mismatchCount} mismatch(es) found.`,
       ])
     );
+    return mismatchCount;
   }
 
   render();

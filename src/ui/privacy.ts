@@ -2,7 +2,7 @@ import { h } from './dom';
 import { createModal } from './modal';
 
 /** Creates the Privacy dialog once; returns a function to open it. `openFeedback` lets the deletion-request link jump straight to the feedback form. */
-export function createPrivacyModal(openFeedback: () => void): { open: () => void } {
+export function createPrivacyModal(openFeedback: () => void): { open: () => void; close: () => void } {
   const body = h('div', { class: 'privacy-body' }, [
     h('p', {}, [
       'AgentConfig runs entirely in your browser. Everything on the Guardrails, Rules & skills, and Check sync tabs — files you paste or drop, the guardrails you build, every conversion — stays on your device. None of it is sent anywhere, ever.',
@@ -29,5 +29,5 @@ export function createPrivacyModal(openFeedback: () => void): { open: () => void
   ]);
 
   const modal = createModal('privacy-dialog', 'Privacy', body);
-  return { open: () => modal.open() };
+  return { open: () => modal.open(), close: () => modal.close() };
 }

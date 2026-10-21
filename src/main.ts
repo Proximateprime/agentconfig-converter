@@ -18,6 +18,7 @@ import { renderGuardrailsTab } from './ui/guardrails-editor';
 import { renderCheckSyncTab } from './ui/check-sync';
 import { createFeedbackForm } from './ui/feedback-form';
 import { createPrivacyModal } from './ui/privacy';
+import { reveal, toast } from './ui/toast';
 
 const FORMAT_LABEL: Record<Format, string> = {
   claude: 'Claude Code',
@@ -87,7 +88,7 @@ function buildRulesAndSkillsTab(): HTMLElement {
   const controls = h('section', { class: 'controls', 'aria-labelledby': 'controls-heading' });
   controls.appendChild(h('h2', { id: 'controls-heading' }, ['1. Add your files']));
 
-  const examplesRow = h('div', { class: 'examples-row' }, [h('strong', {}, ['Load example:'])]);
+  const examplesRow = h('div', { class: 'examples-row' }, [h('strong', {}, ['Try an example:'])]);
   for (const fmt of ['claude', 'codex', 'cursor'] as Format[]) {
     examplesRow.appendChild(
       h(
@@ -101,6 +102,8 @@ function buildRulesAndSkillsTab(): HTMLElement {
             state.selectedInputPath = state.files[0]?.path;
             state.selectedOutputPath = undefined;
             render();
+            reveal(panels);
+            toast(`Loaded the ${FORMAT_LABEL[fmt]} example (${state.files.length} files). Converted output is on the right ↓`);
           },
         },
         [FORMAT_LABEL[fmt]]
@@ -129,6 +132,7 @@ function buildRulesAndSkillsTab(): HTMLElement {
       onclick: () => {
         row.remove();
         syncPasteFilesIntoState();
+        if (!pasteContainer.querySelector('.paste-file')) addPasteFileRow();
       },
     });
     removeBtn.textContent = 'Remove';
@@ -166,7 +170,13 @@ function buildRulesAndSkillsTab(): HTMLElement {
   }
 
   const fileActionsRow = h('div', { class: 'file-actions-row' }, [
-    h('button', { type: 'button', onclick: () => addPasteFileRow() }, ['+ Add another pasted file']),
+    h('button', {
+      type: 'button',
+      onclick: () => {
+        addPasteFileRow();
+        (pasteContainer.lastElementChild?.querySelector('input') as HTMLInputElement | null)?.focus();
+      },
+    }, ['+ Add another pasted file']),
   ]);
   controls.appendChild(fileActionsRow);
 
@@ -212,8 +222,14 @@ function buildRulesAndSkillsTab(): HTMLElement {
         dropzone.classList.remove('dragover');
         const dt = (ev as DragEvent).dataTransfer;
         if (!dt) return;
-        const dropped = dt.items && dt.items.length > 0 ? await filesFromDataTransferItems(dt.items) : await filesFromFileList(dt.files);
-        mergeFiles(dropped);
+        try {
+          const dropped = dt.items && dt.items.length > 0 ? await filesFromDataTransferItems(dt.items) : await filesFromFileList(dt.files);
+          mergeFiles(dropped);
+        } catch (e) {
+          state.error = e instanceof ZipTooLargeError ? e.message : `Could not read the dropped files: ${e instanceof Error ? e.message : e}`;
+          render();
+          toast(state.error, 'error', 5000);
+        }
       },
     },
     ['Drag & drop files, folders, or a .zip here']
@@ -241,10 +257,15 @@ function buildRulesAndSkillsTab(): HTMLElement {
     } catch (e) {
       state.error = e instanceof ZipTooLargeError ? e.message : `Could not read the selected files: ${e instanceof Error ? e.message : e}`;
       render();
+      toast(state.error, 'error', 5000);
     }
   }
 
   function mergeFiles(newFiles: InputFile[]): void {
+    if (newFiles.length === 0) {
+      toast('No readable files found in what you picked.', 'error');
+      return;
+    }
     const byPath = new Map(state.files.map((f) => [f.path, f] as const));
     for (const f of newFiles) byPath.set(f.path, f);
     state.files = Array.from(byPath.values());
@@ -252,6 +273,15 @@ function buildRulesAndSkillsTab(): HTMLElement {
       state.selectedInputPath = state.files[0].path;
     }
     render();
+    reveal(panels);
+    const src = effectiveSource();
+    if (src) {
+      toast(`Added ${newFiles.length} file${newFiles.length === 1 ? '' : 's'} (${FORMAT_LABEL[src]}). Output is ready ↓`);
+    } else if (newFiles.some((f) => /settings\.json$|config\.toml$|cli\.json$/.test(f.path))) {
+      toast('That looks like a permissions file — those go in the Guardrails tab. This tab converts CLAUDE.md / AGENTS.md / rules / skills.', 'info', 7000);
+    } else {
+      toast('Added the files, but I could not tell which tool they are for. Pick a Source format below.', 'info', 6000);
+    }
   }
 
   const formatRow = h('div', { class: 'controls-row' });
@@ -455,13 +485,16 @@ const TAB_TITLES: Record<string, string> = {
 };
 
 const feedbackForm = createFeedbackForm(() => TAB_TITLES[activeTabId] ?? activeTabId);
-const privacyModal = createPrivacyModal(() => feedbackForm.open());
+const privacyModal = createPrivacyModal(() => {
+  privacyModal.close();
+  feedbackForm.open();
+});
 
 const header = h('header', { class: 'site-header' }, [
   h('div', { class: 'brand-row' }, [renderLogoMark(), renderWordmark()]),
   h('h1', {}, ['One set of guardrails for Claude Code, Codex and Cursor.']),
   h('p', { class: 'tagline' }, [
-    'Define your guardrails once in the editor below, or paste the settings.json and config.toml you already have — I’ll keep Claude Code, Codex and Cursor in sync so you’re not hand-maintaining separate files. It all runs in your browser. Nothing is uploaded.',
+    'Paste the settings.json or config.toml you already have (or try the example) and get matching permission files for Claude Code, Codex and Cursor — so you’re not hand-maintaining three separate files.',
   ]),
   h('p', { class: 'privacy-line', 'data-testid': 'privacy-banner' }, ['Runs in your browser. No uploads, no tracking. Free while in early access.']),
 ]);
