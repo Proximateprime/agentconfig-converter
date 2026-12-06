@@ -1364,3 +1364,169 @@ footer.site-footer {
     overflow-wrap: anywhere;
   }
 }
+
+/* ---------- Bolder round (Dec 2026, after Mark's review: "not as drastic as I expected") ----------
+   The header becomes a full-width band with a much bigger statement, the fan-out diagram is
+   larger and animated, and each generated file looks like an editor window in its tool's colour. */
+
+header.site-header {
+  position: relative;
+  padding-top: 1.5rem;
+  padding-bottom: 2.75rem;
+  margin-bottom: 0;
+  background: #121a2e;
+  /* Paint the band edge to edge while the content keeps its max width. */
+  box-shadow: 0 0 0 100vmax #121a2e;
+  clip-path: inset(0 -100vmax);
+}
+
+header.site-header::after {
+  content: '';
+  position: absolute;
+  inset: auto -100vmax 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 165, 36, 0.6), transparent);
+}
+
+header.site-header h1 {
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 15ch;
+}
+
+.tagline {
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  color: #b4bccc;
+}
+
+.hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.hero-flow {
+  grid-template-columns: auto 4rem minmax(0, 1fr);
+}
+
+.flow-source,
+.flow-target {
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: #18213a;
+}
+
+.flow-source {
+  padding: 1.2rem 1.3rem;
+}
+
+.flow-source code {
+  font-size: 1rem;
+}
+
+.flow-target {
+  border-left-width: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tool-color) 14%, #18213a), #18213a 70%);
+}
+
+.flow-wires::before,
+.flow-wires::after {
+  border-color: #3a4766;
+}
+
+/* A dot of amber travels along the wire: the rules flowing out to each tool. */
+.flow-wires {
+  background:
+    radial-gradient(circle, var(--accent) 0 3px, transparent 4px) no-repeat;
+  background-size: 8px 8px;
+  background-position: 0 50%;
+  animation: flow-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes flow-pulse {
+  0% { background-position: 0 50%; opacity: 0; }
+  15% { opacity: 1; }
+  50% { background-position: 50% 50%; }
+  85% { opacity: 1; }
+  100% { background-position: 100% 50%; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-wires { animation: none; background: none; }
+}
+
+.tab-bar {
+  margin-top: 1.5rem;
+  border-bottom: 0;
+}
+
+.tab-btn {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.55rem 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Generated files as editor windows */
+.preview-card {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--tool-color, var(--border));
+  border-left-width: 1px;
+  background: var(--code-bg);
+}
+
+.preview-card h3 {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  background: color-mix(in srgb, var(--tool-color, #444) 10%, var(--raised));
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.preview-card .file-label {
+  display: inline-block;
+  margin: 0.75rem 1rem 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px 6px 0 0;
+  background: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--tool-color, var(--text));
+}
+
+.preview-card pre {
+  margin: 0 1rem;
+  border-radius: 0 8px 8px 8px;
+  background: #070a10;
+  border: 1px solid var(--border-soft);
+}
+
+.preview-card .card-actions {
+  padding: 0.8rem 1rem 1rem;
+  margin: 0;
+}
+
+.preview-card .card-warnings {
+  margin: 0 1rem 1rem;
+}
+
+.guardrails-section h2 {
+  font-size: 1.35rem;
+}
+
+.start-card h2 {
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+}
+
+@media (max-width: 520px) {
+  header.site-header h1 {
+    max-width: none;
+  }
+}
