@@ -197,4 +197,8 @@ in the app promises nothing automated reads or forwards it, only the dashboard.
 
 ## Not affiliated
 
-This is an independent, open tool. Not affiliated with Anthropic, OpenAI, or Cursor.
+This is an independent tool. Not affiliated with Anthropic, OpenAI, or Cursor.
+
+## License
+
+Copyright (c) 2026 Proximateprime. All rights reserved. No license is granted to use, copy, modify, distribute, host or run this code. See [LICENSE](LICENSE).
