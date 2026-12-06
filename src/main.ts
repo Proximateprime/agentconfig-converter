@@ -490,13 +490,33 @@ const privacyModal = createPrivacyModal(() => {
   feedbackForm.open();
 });
 
+// Hero diagram: one guardrails file fans out to the three tool files it generates.
+function heroFlow(): HTMLElement {
+  const target = (tool: string, name: string, file: string) =>
+    h('li', { class: 'flow-target', 'data-tool': tool }, [h('span', { class: 'flow-tool' }, [name]), h('code', {}, [file])]);
+  return h('div', { class: 'hero-flow', 'aria-hidden': 'true' }, [
+    h('div', { class: 'flow-source' }, [h('span', { class: 'flow-tool' }, ['Your rules']), h('code', {}, ['guardrails.json'])]),
+    h('div', { class: 'flow-wires' }, []),
+    h('ul', { class: 'flow-targets' }, [
+      target('claude', 'Claude Code', '.claude/settings.json'),
+      target('codex', 'OpenAI Codex', 'config.toml'),
+      target('cursor', 'Cursor', '.cursor/cli.json'),
+    ]),
+  ]);
+}
+
 const header = h('header', { class: 'site-header' }, [
   h('div', { class: 'brand-row' }, [renderLogoMark(), renderWordmark()]),
-  h('h1', {}, ['One set of guardrails for Claude Code, Codex and Cursor.']),
-  h('p', { class: 'tagline' }, [
-    'Paste the settings.json or config.toml you already have (or try the example) and get matching permission files for Claude Code, Codex and Cursor — so you’re not hand-maintaining three separate files.',
+  h('div', { class: 'hero' }, [
+    h('div', { class: 'hero-copy' }, [
+      h('h1', {}, ['One set of guardrails for Claude Code, Codex and Cursor.']),
+      h('p', { class: 'tagline' }, [
+        'Paste the settings.json or config.toml you already have (or try the example) and get matching permission files for Claude Code, Codex and Cursor — so you’re not hand-maintaining three separate files.',
+      ]),
+      h('p', { class: 'privacy-line', 'data-testid': 'privacy-banner' }, ['Runs in your browser. No uploads, no tracking. Free while in early access.']),
+    ]),
+    heroFlow(),
   ]),
-  h('p', { class: 'privacy-line', 'data-testid': 'privacy-banner' }, ['Runs in your browser. No uploads, no tracking. Free while in early access.']),
 ]);
 app.appendChild(header);
 
