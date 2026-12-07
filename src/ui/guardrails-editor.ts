@@ -69,7 +69,7 @@ function countRules(m: GuardrailsModel): number {
 
 export function renderGuardrailsTab(): HTMLElement {
   let model: GuardrailsModel = emptyGuardrails();
-  const root = h('div', {});
+  const root = h('div', { class: 'guardrails-layout' });
 
   // ---- Start here: one obvious first step ----
   const start = h('section', { class: 'guardrails-section start-card', 'data-testid': 'start-card' });
@@ -389,7 +389,11 @@ export function renderGuardrailsTab(): HTMLElement {
     ])
   );
   const scriptPre = h('pre', { 'data-testid': 'sync-script-pre' }, [syncScriptSource]);
-  scriptSection.appendChild(scriptPre);
+  // The script is long; keep it folded so the page ends with the actions, not 150 lines of code.
+  const scriptDetails = h('details', { class: 'script-details' }, [
+    h('summary', {}, ['Show the script and the pre-commit line']),
+    scriptPre,
+  ]);
   const scriptActions = h('div', { class: 'card-actions' });
   scriptActions.appendChild(
     h(
@@ -407,16 +411,21 @@ export function renderGuardrailsTab(): HTMLElement {
       {
         type: 'button',
         'data-testid': 'copy-sync-script',
-        onclick: (ev: Event) => void copyWithFeedback(syncScriptSource, ev.currentTarget as HTMLElement, 'the sync script', scriptPre),
+        onclick: (ev: Event) =>
+          void copyWithFeedback(syncScriptSource, ev.currentTarget as HTMLElement, 'the sync script', scriptPre).then((ok) => {
+            // If the browser blocked copying, unfold the script so the selected text is visible.
+            if (!ok) scriptDetails.open = true;
+          }),
       },
       ['Copy script']
     )
   );
   scriptSection.appendChild(scriptActions);
-  scriptSection.appendChild(h('p', {}, ['Sample pre-commit hook line (e.g. in .husky/pre-commit):']));
-  scriptSection.appendChild(
+  scriptDetails.appendChild(h('p', {}, ['Sample pre-commit hook line (e.g. in .husky/pre-commit):']));
+  scriptDetails.appendChild(
     h('pre', {}, ['node scripts/sync-guardrails.mjs && git add .claude/settings.json config.toml .codex/rules/guardrails.rules .cursor/cli.json'])
   );
+  scriptSection.appendChild(scriptDetails);
   root.appendChild(scriptSection);
 
   function renderRuleTable(kind: RuleKind, decisions: Decision[], placeholder: string): void {
